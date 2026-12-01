@@ -32,6 +32,16 @@ export default defineConfig({
                 // SPA-роут /manager/* не должен уходить на API при F5 / прямом открытии
                 bypass: spaHtmlBypass,
             },
+            '/bookings': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+                // SPA-роут /bookings/* не должен уходить на API при F5 / прямом открытии
+                bypass: spaHtmlBypass,
+            },
+            '/booking-slots': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+            },
             '/health': { target: 'http://127.0.0.1:8000', changeOrigin: true },
         },
     },
