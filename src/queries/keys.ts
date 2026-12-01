@@ -4,4 +4,6 @@ export const queryKeys = {
     vehicles: ['users', 'me', 'vehicles'] as const,
     services: ['services'] as const,
     managerServices: ['manager', 'services'] as const,
+    myBookings: ['bookings', 'me'] as const,
+    bookingSlots: (serviceId: string, date: string) => ['booking-slots', serviceId, date] as const,
 };

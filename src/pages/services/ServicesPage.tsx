@@ -1,5 +1,6 @@
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
+import { IconAlertCircle, IconCalendarEvent, IconRefresh } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
 
 import { useServices } from '@/queries/useServices';
 import type { Service } from '@/types/service';
@@ -23,6 +24,16 @@ function ServiceCard({ service }: { service: Service }) {
                         {formatServiceDuration(service.duration_minutes)}
                     </Text>
                 </div>
+                <Button
+                    component={Link}
+                    to={`/bookings/new?service_id=${encodeURIComponent(service.id)}`}
+                    color="mist"
+                    variant="light"
+                    leftSection={<IconCalendarEvent size={16} />}
+                    mt="auto"
+                >
+                    Записаться
+                </Button>
             </Stack>
         </Paper>
     );
