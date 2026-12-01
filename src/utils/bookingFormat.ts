@@ -1,4 +1,4 @@
-import type { BookingSlot, BookingStatus } from '@/types/booking';
+import type { Booking, BookingSlot, BookingStatus } from '@/types/booking';
 
 /** Часовой пояс СТО: дата query и отображение слотов. */
 export const STO_TIME_ZONE = 'Europe/Moscow';
@@ -59,6 +59,18 @@ export function bookingStatusLabel(status: BookingStatus): string {
         default:
             return status;
     }
+}
+
+/** Отмена только для будущих pending/confirmed; прошлое и cancelled скрываем. */
+export function canCancelBooking(booking: Booking, now: Date = new Date()): boolean {
+    if (booking.status !== 'pending' && booking.status !== 'confirmed') {
+        return false;
+    }
+    const startsAt = new Date(booking.starts_at);
+    if (Number.isNaN(startsAt.getTime())) {
+        return false;
+    }
+    return startsAt.getTime() > now.getTime();
 }
 
 /** Календарная дата YYYY-MM-DD в часовом поясе СТО для query `date`. */

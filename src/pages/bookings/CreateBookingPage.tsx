@@ -143,9 +143,14 @@ function CreateBookingForm({ serviceId }: { serviceId: string }) {
                             </Text>
                         </Stack>
                     </Paper>
-                    <Button component={Link} to="/services" variant="light" color="mist">
-                        К каталогу услуг
-                    </Button>
+                    <Stack gap="sm">
+                        <Button component={Link} to="/bookings" color="mist">
+                            К моим записям
+                        </Button>
+                        <Button component={Link} to="/services" variant="light" color="mist">
+                            К каталогу услуг
+                        </Button>
+                    </Stack>
                 </Stack>
             </div>
         );

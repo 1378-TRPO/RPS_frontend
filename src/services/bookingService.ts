@@ -13,6 +13,11 @@ export const bookingService = {
         return data;
     },
 
+    async cancelBooking(bookingId: string): Promise<Booking> {
+        const { data } = await api.post<Booking>(`/bookings/${bookingId}/cancel`);
+        return data;
+    },
+
     async getBookingSlots(serviceId: string, date: string): Promise<BookingSlot[]> {
         const { data } = await api.get<BookingSlot[]>('/booking-slots', {
             params: { service_id: serviceId, date },

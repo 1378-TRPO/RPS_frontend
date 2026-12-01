@@ -1,0 +1,32 @@
+.page {
+    padding: clamp(0.5rem, 2vw, 1.5rem);
+    display: flex;
+    justify-content: center;
+}
+
+.layout {
+    width: min(100%, 720px);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.bookingCard {
+    background: color-mix(in srgb, var(--rps-surface) 96%, transparent);
+    border: 1px solid var(--rps-line);
+}
+
+.bookingMeta {
+    color: var(--rps-muted);
+    font-size: 0.9rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
