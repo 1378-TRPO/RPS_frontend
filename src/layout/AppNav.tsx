@@ -1,5 +1,6 @@
 import { NavLink as MantineNavLink, Stack, Text } from '@mantine/core';
 import {
+    IconCalendarEvent,
     IconCarGarage,
     IconClipboardList,
     IconHome,
@@ -54,6 +55,13 @@ export function AppNav({ onNavigate }: AppNavProps) {
                             to="/services"
                             label="Услуги"
                             leftSection={<IconTools size={18} stroke={1.6} />}
+                            onClick={onNavigate}
+                        />
+                        <MantineNavLink
+                            component={NavLink}
+                            to="/bookings"
+                            label="Мои записи"
+                            leftSection={<IconCalendarEvent size={18} stroke={1.6} />}
                             onClick={onNavigate}
                         />
                         <MantineNavLink

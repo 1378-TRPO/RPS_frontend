@@ -8,6 +8,7 @@ import { ManagerOnlyRoute } from '@/layout/ManagerOnlyRoute';
 import { ProtectedRoute } from '@/layout/ProtectedRoute';
 import { PublicOnlyRoute } from '@/layout/PublicOnlyRoute';
 import { CreateBookingPage } from '@/pages/bookings/CreateBookingPage';
+import { MyBookingsPage } from '@/pages/bookings/MyBookingsPage';
 import { GaragePage } from '@/pages/garage/GaragePage';
 import { HomePage } from '@/pages/home/HomePage';
 import { LoginPage } from '@/pages/login/LoginPage';
@@ -39,6 +40,7 @@ function ThemedApp() {
                                 <Route path="/profile" element={<ProfilePage />} />
                                 <Route path="/garage" element={<GaragePage />} />
                                 <Route path="/services" element={<ServicesPage />} />
+                                <Route path="/bookings" element={<MyBookingsPage />} />
                                 <Route path="/bookings/new" element={<CreateBookingPage />} />
                             </Route>
                             <Route element={<ManagerOnlyRoute />}>
