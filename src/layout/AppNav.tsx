@@ -74,13 +74,22 @@ export function AppNav({ onNavigate }: AppNavProps) {
                     </>
                 ) : null}
                 {isManager ? (
-                    <MantineNavLink
-                        component={NavLink}
-                        to="/manager/services"
-                        label="Каталог"
-                        leftSection={<IconClipboardList size={18} stroke={1.6} />}
-                        onClick={onNavigate}
-                    />
+                    <>
+                        <MantineNavLink
+                            component={NavLink}
+                            to="/manager/services"
+                            label="Каталог"
+                            leftSection={<IconClipboardList size={18} stroke={1.6} />}
+                            onClick={onNavigate}
+                        />
+                        <MantineNavLink
+                            component={NavLink}
+                            to="/manager/bookings"
+                            label="Записи"
+                            leftSection={<IconCalendarEvent size={18} stroke={1.6} />}
+                            onClick={onNavigate}
+                        />
+                    </>
                 ) : null}
             </Stack>
 

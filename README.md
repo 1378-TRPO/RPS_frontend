@@ -46,6 +46,7 @@
 - Создание записи на услугу (`/bookings/new`, `POST /bookings`)
 - Выбор даты и свободных слотов по времени СТО (`GET /booking-slots`)
 - Список записей клиента и отмена будущих (`/bookings`, `GET /bookings/me`, `POST /bookings/{id}/cancel`)
+- Менеджер: список записей, подтверждение и назначение механика (`/manager/bookings`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 
