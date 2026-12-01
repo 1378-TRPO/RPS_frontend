@@ -43,7 +43,8 @@
 - Гараж клиента: список и форма добавления автомобиля (`GET/POST /users/me/vehicles`, только client)
 - Каталог услуг для клиента (`GET /services`, только client)
 - Управление каталогом менеджером (`/manager/services`, soft-delete)
-- Создание записи на услугу (`/bookings/new`, `POST /bookings`, слоты `GET /booking-slots`)
+- Создание записи на услугу (`/bookings/new`, `POST /bookings`)
+- Выбор даты и свободных слотов по времени СТО (`GET /booking-slots`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 

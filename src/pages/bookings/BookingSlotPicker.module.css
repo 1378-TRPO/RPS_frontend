@@ -1,0 +1,9 @@
+.slotGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.selectedHint {
+    color: var(--rps-muted);
+}

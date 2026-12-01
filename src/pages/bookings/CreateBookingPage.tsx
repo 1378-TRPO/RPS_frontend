@@ -8,7 +8,6 @@ import {
     Select,
     Stack,
     Text,
-    TextInput,
     Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -27,11 +26,12 @@ import type { Booking } from '@/types/booking';
 import {
     bookingStatusLabel,
     formatBookingDateTime,
-    formatBookingSlotTime,
+    resolveSelectedBookingSlot,
     toBookingDateInputValue,
 } from '@/utils/bookingFormat';
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
 
+import { BookingSlotPicker } from './BookingSlotPicker';
 import styles from './CreateBookingPage.module.css';
 
 function CreateBookingForm({ serviceId }: { serviceId: string }) {
@@ -52,12 +52,10 @@ function CreateBookingForm({ serviceId }: { serviceId: string }) {
 
     const slotsQuery = useBookingSlots(serviceId || undefined, slotDate);
 
-    const selectedSlot = useMemo(() => {
-        if (!selectedStartsAt || !slotsQuery.data) {
-            return null;
-        }
-        return slotsQuery.data.find((slot) => slot.starts_at === selectedStartsAt) ?? null;
-    }, [selectedStartsAt, slotsQuery.data]);
+    const selectedSlot = useMemo(
+        () => resolveSelectedBookingSlot(slotsQuery.data, selectedStartsAt),
+        [selectedStartsAt, slotsQuery.data],
+    );
 
     const effectiveVehicleId = useMemo(() => {
         const vehicles = vehiclesQuery.data ?? [];
@@ -281,90 +279,19 @@ function CreateBookingForm({ serviceId }: { serviceId: string }) {
                             />
                         ) : null}
 
-                        <TextInput
-                            type="date"
-                            label="Дата"
-                            value={slotDate}
-                            min={toBookingDateInputValue()}
-                            onChange={(event) => {
-                                setSlotDate(event.currentTarget.value);
-                                setSelectedStartsAt(null);
+                        <BookingSlotPicker
+                            serviceId={serviceId}
+                            date={slotDate}
+                            selectedStartsAt={selectedStartsAt}
+                            onDateChange={(nextDate) => {
+                                setSlotDate(nextDate);
                                 setFormError(null);
                             }}
-                            required
+                            onSelectStartsAt={(startsAt) => {
+                                setSelectedStartsAt(startsAt);
+                                setFormError(null);
+                            }}
                         />
-
-                        <Stack gap="sm">
-                            <Text size="sm" fw={500}>
-                                Свободное время
-                            </Text>
-
-                            {!slotDate ? (
-                                <Text c="dimmed" size="sm">
-                                    Выберите дату.
-                                </Text>
-                            ) : null}
-
-                            {slotDate && slotsQuery.isLoading ? (
-                                <Center py="sm">
-                                    <Loader color="mist" size="sm" />
-                                </Center>
-                            ) : null}
-
-                            {slotDate && slotsQuery.isError ? (
-                                <Stack gap="sm">
-                                    <Alert
-                                        color="yellow"
-                                        variant="light"
-                                        icon={<IconAlertCircle size={16} />}
-                                    >
-                                        Не удалось загрузить слоты.
-                                    </Alert>
-                                    <Button
-                                        variant="light"
-                                        color="mist"
-                                        leftSection={<IconRefresh size={16} />}
-                                        onClick={() => {
-                                            void slotsQuery.refetch();
-                                        }}
-                                        w={{ base: '100%', xs: 'auto' }}
-                                    >
-                                        Повторить
-                                    </Button>
-                                </Stack>
-                            ) : null}
-
-                            {slotDate &&
-                            !slotsQuery.isLoading &&
-                            !slotsQuery.isError &&
-                            (slotsQuery.data?.length ?? 0) === 0 ? (
-                                <Text c="dimmed" size="sm">
-                                    На эту дату свободных слотов нет. Выберите другой день.
-                                </Text>
-                            ) : null}
-
-                            {slotsQuery.data && slotsQuery.data.length > 0 ? (
-                                <div className={styles.slotGrid}>
-                                    {slotsQuery.data.map((slot) => {
-                                        const selected = selectedSlot?.starts_at === slot.starts_at;
-                                        return (
-                                            <Button
-                                                key={slot.starts_at}
-                                                type="button"
-                                                variant={selected ? 'filled' : 'light'}
-                                                color="mist"
-                                                onClick={() => {
-                                                    setSelectedStartsAt(slot.starts_at);
-                                                    setFormError(null);
-                                                }}
-                                            >
-                                                {formatBookingSlotTime(slot.starts_at)}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            ) : null}
-                        </Stack>
 
                         {selectedVehicle && selectedSlot ? (
                             <Paper className={styles.summary} p="lg" radius="lg">
