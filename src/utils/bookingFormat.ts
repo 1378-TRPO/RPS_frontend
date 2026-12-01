@@ -1,6 +1,7 @@
-import type { BookingStatus } from '@/types/booking';
+import type { BookingSlot, BookingStatus } from '@/types/booking';
 
-const STO_TIME_ZONE = 'Europe/Moscow';
+/** Часовой пояс СТО: дата query и отображение слотов. */
+export const STO_TIME_ZONE = 'Europe/Moscow';
 
 export function formatBookingDateTime(iso: string): string {
     const date = new Date(iso);
@@ -31,6 +32,22 @@ export function formatBookingSlotTime(iso: string): string {
     }).format(date);
 }
 
+/** Интервал слота по времени СТО, например `10:00 - 10:45`. */
+export function formatBookingSlotRange(startsAt: string, endsAt: string): string {
+    return `${formatBookingSlotTime(startsAt)} - ${formatBookingSlotTime(endsAt)}`;
+}
+
+/** Резолвит выбранный слот только если он есть в актуальном ответе API. */
+export function resolveSelectedBookingSlot(
+    slots: BookingSlot[] | undefined,
+    selectedStartsAt: string | null,
+): BookingSlot | null {
+    if (!selectedStartsAt || !slots) {
+        return null;
+    }
+    return slots.find((slot) => slot.starts_at === selectedStartsAt) ?? null;
+}
+
 export function bookingStatusLabel(status: BookingStatus): string {
     switch (status) {
         case 'pending':
@@ -44,10 +61,16 @@ export function bookingStatusLabel(status: BookingStatus): string {
     }
 }
 
-/** Локальная календарная дата YYYY-MM-DD для query `date`. */
+/** Календарная дата YYYY-MM-DD в часовом поясе СТО для query `date`. */
 export function toBookingDateInputValue(date: Date = new Date()): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: STO_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+}
+
+export function isBookingDateInputValue(value: string): boolean {
+    return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
