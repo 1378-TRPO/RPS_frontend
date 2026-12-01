@@ -12,6 +12,7 @@ import { MyBookingsPage } from '@/pages/bookings/MyBookingsPage';
 import { GaragePage } from '@/pages/garage/GaragePage';
 import { HomePage } from '@/pages/home/HomePage';
 import { LoginPage } from '@/pages/login/LoginPage';
+import { ManagerBookingsPage } from '@/pages/manager/ManagerBookingsPage';
 import { ManagerServicesPage } from '@/pages/manager/ManagerServicesPage';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
@@ -45,6 +46,7 @@ function ThemedApp() {
                             </Route>
                             <Route element={<ManagerOnlyRoute />}>
                                 <Route path="/manager/services" element={<ManagerServicesPage />} />
+                                <Route path="/manager/bookings" element={<ManagerBookingsPage />} />
                             </Route>
                         </Route>
                     </Route>

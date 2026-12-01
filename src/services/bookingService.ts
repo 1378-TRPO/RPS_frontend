@@ -1,4 +1,11 @@
-import type { Booking, BookingSlot, CreateBookingRequest } from '@/types/booking';
+import type {
+    Booking,
+    BookingParticipant,
+    BookingSlot,
+    CreateBookingRequest,
+    ManagerBooking,
+    ManagerBookingsQuery,
+} from '@/types/booking';
 
 import { api } from './api';
 
@@ -22,6 +29,34 @@ export const bookingService = {
         const { data } = await api.get<BookingSlot[]>('/booking-slots', {
             params: { service_id: serviceId, date },
         });
+        return data;
+    },
+
+    async getManagerBookings(query: ManagerBookingsQuery = {}): Promise<ManagerBooking[]> {
+        const { data } = await api.get<ManagerBooking[]>('/manager/bookings', {
+            params: {
+                ...(query.date ? { date: query.date } : {}),
+                ...(query.status ? { status: query.status } : {}),
+            },
+        });
+        return data;
+    },
+
+    async getManagerMechanics(): Promise<BookingParticipant[]> {
+        const { data } = await api.get<BookingParticipant[]>('/manager/bookings/mechanics');
+        return data;
+    },
+
+    async confirmManagerBooking(bookingId: string): Promise<ManagerBooking> {
+        const { data } = await api.patch<ManagerBooking>(`/manager/bookings/${bookingId}/confirm`);
+        return data;
+    },
+
+    async assignManagerMechanic(bookingId: string, mechanicId: string): Promise<ManagerBooking> {
+        const { data } = await api.patch<ManagerBooking>(
+            `/manager/bookings/${bookingId}/mechanic`,
+            { mechanic_id: mechanicId },
+        );
         return data;
     },
 };
