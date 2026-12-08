@@ -285,9 +285,7 @@ export function ManagerBookingsPage() {
         },
         onError: (err) => {
             if (axios.isAxiosError(err) && err.response?.status === 409) {
-                setMarkPaidError(
-                    axiosDetail(err) ?? 'Счет уже оплачен или его нельзя отметить.',
-                );
+                setMarkPaidError(axiosDetail(err) ?? 'Счет уже оплачен или его нельзя отметить.');
                 void bookingsQuery.refetch();
                 return;
             }
