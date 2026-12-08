@@ -49,6 +49,8 @@
 - Менеджер: список записей, подтверждение и назначение механика (`/manager/bookings`)
 - Счет в карточке записи менеджера (поле `invoice` из manager bookings)
 - Отметка счета оплаченным менеджером (`PATCH /manager/invoices/{id}/mark-paid`)
+- Дневной список работ механика (`/mechanic/work-orders`, `GET /mechanic/work-orders`)
+- Завершение работы механиком (`PATCH /mechanic/work-orders/{id}/complete`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 
@@ -66,7 +68,8 @@ npm run dev
 - Backend Swagger: http://127.0.0.1:8000/docs
 
 В `.env` поле `VITE_API_BASE_URL` можно оставить пустым: в dev Vite проксирует
-`/auth`, `/users`, `/services`, `/manager`, `/bookings`, `/booking-slots`, `/health` на backend.
+`/auth`, `/users`, `/services`, `/manager`, `/bookings`, `/booking-slots`, `/mechanic`, `/health` на
+backend.
 
 ## Команды
 
