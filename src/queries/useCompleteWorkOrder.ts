@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { queryKeys } from '@/queries/keys';
 import { workOrderService } from '@/services/workOrderService';
 
 export function useCompleteWorkOrder() {
@@ -10,9 +11,9 @@ export function useCompleteWorkOrder() {
             workOrderService.completeMechanicWorkOrder(workOrderId),
         onSuccess: async () => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: ['mechanic', 'work-orders'] }),
-                // BE-6.1 может создать счет; ключи менеджерских счетов появятся в FE-6.x
-                queryClient.invalidateQueries({ queryKey: ['manager', 'invoices'] }),
+                queryClient.invalidateQueries({ queryKey: queryKeys.mechanicWorkOrdersRoot }),
+                // BE-6.1 может создать счет в ответе manager bookings
+                queryClient.invalidateQueries({ queryKey: queryKeys.managerBookingsRoot }),
             ]);
         },
     });

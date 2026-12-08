@@ -25,7 +25,11 @@ import {
     toBookingDateInputValue,
 } from '@/utils/bookingFormat';
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
-import { formatManagerComment, workOrderStatusLabel } from '@/utils/workOrderFormat';
+import {
+    canCompleteWorkOrder,
+    formatManagerComment,
+    workOrderStatusLabel,
+} from '@/utils/workOrderFormat';
 
 import styles from './MechanicWorkOrdersPage.module.css';
 
@@ -55,7 +59,7 @@ function WorkOrderCard({
     busy: boolean;
     onComplete: (workOrder: WorkOrder) => void;
 }) {
-    const canComplete = workOrder.status === 'in_progress';
+    const canComplete = canCompleteWorkOrder(workOrder.status);
 
     return (
         <Paper className={styles.card} p="lg" radius="lg">

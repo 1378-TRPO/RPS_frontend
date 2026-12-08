@@ -13,6 +13,11 @@ export function workOrderStatusLabel(status: WorkOrderStatus): string {
     }
 }
 
+/** Завершить можно любой незавершенный заказ-наряд (scheduled / in_progress). */
+export function canCompleteWorkOrder(status: WorkOrderStatus): boolean {
+    return status !== 'done';
+}
+
 export function formatManagerComment(comment: string | null | undefined): string {
     const trimmed = comment?.trim();
     if (!trimmed) {
