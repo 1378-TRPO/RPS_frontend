@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import { ClientOnlyRoute } from '@/layout/ClientOnlyRoute';
 import { ManagerOnlyRoute } from '@/layout/ManagerOnlyRoute';
+import { MechanicOnlyRoute } from '@/layout/MechanicOnlyRoute';
 import { ProtectedRoute } from '@/layout/ProtectedRoute';
 import { PublicOnlyRoute } from '@/layout/PublicOnlyRoute';
 import { CreateBookingPage } from '@/pages/bookings/CreateBookingPage';
@@ -14,6 +15,7 @@ import { HomePage } from '@/pages/home/HomePage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { ManagerBookingsPage } from '@/pages/manager/ManagerBookingsPage';
 import { ManagerServicesPage } from '@/pages/manager/ManagerServicesPage';
+import { MechanicWorkOrdersPage } from '@/pages/mechanic/MechanicWorkOrdersPage';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
 import { ServicesPage } from '@/pages/services/ServicesPage';
@@ -47,6 +49,12 @@ function ThemedApp() {
                             <Route element={<ManagerOnlyRoute />}>
                                 <Route path="/manager/services" element={<ManagerServicesPage />} />
                                 <Route path="/manager/bookings" element={<ManagerBookingsPage />} />
+                            </Route>
+                            <Route element={<MechanicOnlyRoute />}>
+                                <Route
+                                    path="/mechanic/work-orders"
+                                    element={<MechanicWorkOrdersPage />}
+                                />
                             </Route>
                         </Route>
                     </Route>
