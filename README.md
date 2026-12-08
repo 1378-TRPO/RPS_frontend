@@ -48,6 +48,7 @@
 - Список записей клиента и отмена будущих (`/bookings`, `GET /bookings/me`, `POST /bookings/{id}/cancel`)
 - Менеджер: список записей, подтверждение и назначение механика (`/manager/bookings`)
 - Счет в карточке записи менеджера (поле `invoice` из manager bookings)
+- Отметка счета оплаченным менеджером (`PATCH /manager/invoices/{id}/mark-paid`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 

@@ -4,6 +4,7 @@ import {
     Button,
     Center,
     Loader,
+    Modal,
     Paper,
     Select,
     Stack,
@@ -20,13 +21,16 @@ import { useState } from 'react';
 import { InvoiceSummary } from '@/components/InvoiceSummary';
 import { queryKeys } from '@/queries/keys';
 import { useManagerBookings, useManagerMechanics } from '@/queries/useManagerBookings';
+import { billingService } from '@/services/billingService';
 import { bookingService } from '@/services/bookingService';
 import type { BookingStatus, ManagerBooking } from '@/types/booking';
+import type { Invoice } from '@/types/invoice';
 import {
     bookingStatusLabel,
     formatBookingDateTime,
     formatBookingSlotRange,
 } from '@/utils/bookingFormat';
+import { formatInvoiceAmount } from '@/utils/invoiceFormat';
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
 
 import styles from './ManagerBookingsPage.module.css';
@@ -67,14 +71,18 @@ function ManagerBookingCard({
     booking,
     mechanicOptions,
     busy,
+    markPaidBusy,
     onConfirm,
     onAssign,
+    onMarkPaid,
 }: {
     booking: ManagerBooking;
     mechanicOptions: { value: string; label: string }[];
     busy: boolean;
+    markPaidBusy: boolean;
     onConfirm: (booking: ManagerBooking) => void;
     onAssign: (booking: ManagerBooking, mechanicId: string) => void;
+    onMarkPaid: (invoice: Invoice) => void;
 }) {
     const canAssign = booking.status === 'pending' || booking.status === 'confirmed';
     const canConfirm = booking.status === 'pending';
@@ -109,7 +117,11 @@ function ManagerBookingCard({
                     {bookingStatusLabel(booking.status)}
                 </Badge>
 
-                <InvoiceSummary invoice={booking.invoice} />
+                <InvoiceSummary
+                    invoice={booking.invoice}
+                    onMarkPaid={onMarkPaid}
+                    markPaidBusy={markPaidBusy}
+                />
 
                 {canConfirm || canAssign ? (
                     <div className={styles.actions}>
@@ -158,6 +170,8 @@ export function ManagerBookingsPage() {
     const [status, setStatus] = useState<BookingStatus | ''>('');
     const [actionError, setActionError] = useState<string | null>(null);
     const [busyBookingId, setBusyBookingId] = useState<string | null>(null);
+    const [pendingPaid, setPendingPaid] = useState<Invoice | null>(null);
+    const [markPaidError, setMarkPaidError] = useState<string | null>(null);
 
     const bookingsQuery = useManagerBookings(date, status);
     const mechanicsQuery = useManagerMechanics();
@@ -166,6 +180,7 @@ export function ManagerBookingsPage() {
         await Promise.all([
             queryClient.invalidateQueries({ queryKey: ['manager', 'bookings'] }),
             queryClient.invalidateQueries({ queryKey: queryKeys.myBookings }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.myInvoices }),
         ]);
     };
 
@@ -254,6 +269,54 @@ export function ManagerBookingsPage() {
             setBusyBookingId(null);
         },
     });
+
+    const markPaidMutation = useMutation({
+        mutationFn: (invoiceId: string) => billingService.markInvoicePaid(invoiceId),
+        onSuccess: async () => {
+            await invalidateLists();
+            setPendingPaid(null);
+            setMarkPaidError(null);
+            notifications.show({
+                color: 'mist',
+                title: 'Счет оплачен',
+                message: 'Статус обновлен',
+                icon: <IconCheck size={16} />,
+            });
+        },
+        onError: (err) => {
+            if (axios.isAxiosError(err) && err.response?.status === 409) {
+                setMarkPaidError(
+                    axiosDetail(err) ?? 'Счет уже оплачен или его нельзя отметить.',
+                );
+                void bookingsQuery.refetch();
+                return;
+            }
+            if (axios.isAxiosError(err) && err.response?.status === 404) {
+                setMarkPaidError('Счет не найден.');
+                return;
+            }
+            if (axios.isAxiosError(err) && err.response?.status === 403) {
+                setMarkPaidError('Действие доступно только менеджеру.');
+                return;
+            }
+            setMarkPaidError('Не удалось отметить оплату. Попробуйте позже.');
+        },
+    });
+
+    const closeMarkPaidDialog = () => {
+        if (markPaidMutation.isPending) {
+            return;
+        }
+        setPendingPaid(null);
+        setMarkPaidError(null);
+    };
+
+    const confirmMarkPaid = () => {
+        if (!pendingPaid || markPaidMutation.isPending) {
+            return;
+        }
+        markPaidMutation.mutate(pendingPaid.id);
+    };
 
     const mechanicOptions =
         mechanicsQuery.data?.map((mechanic) => ({
@@ -357,10 +420,14 @@ export function ManagerBookingsPage() {
                     <Stack gap="md">
                         {bookingsQuery.data.map((booking) => (
                             <ManagerBookingCard
-                                key={`${booking.id}-${booking.status}-${booking.mechanic?.id ?? 'none'}`}
+                                key={`${booking.id}-${booking.status}-${booking.mechanic?.id ?? 'none'}-${booking.invoice?.status ?? 'no-invoice'}`}
                                 booking={booking}
                                 mechanicOptions={mechanicOptions}
                                 busy={busy && busyBookingId === booking.id}
+                                markPaidBusy={
+                                    markPaidMutation.isPending &&
+                                    pendingPaid?.id === booking.invoice?.id
+                                }
                                 onConfirm={(item) => {
                                     if (busy) {
                                         return;
@@ -379,11 +446,58 @@ export function ManagerBookingsPage() {
                                         mechanicId,
                                     });
                                 }}
+                                onMarkPaid={(invoice) => {
+                                    if (markPaidMutation.isPending) {
+                                        return;
+                                    }
+                                    setMarkPaidError(null);
+                                    setPendingPaid(invoice);
+                                }}
                             />
                         ))}
                     </Stack>
                 ) : null}
             </Stack>
+
+            <Modal
+                opened={pendingPaid !== null}
+                onClose={closeMarkPaidDialog}
+                title="Отметить счет оплаченным?"
+                centered
+            >
+                {pendingPaid ? (
+                    <Stack gap="md">
+                        <Text size="sm">{pendingPaid.service_name}</Text>
+                        <Text size="sm">{formatInvoiceAmount(pendingPaid.amount)}</Text>
+                        <Text size="sm" c="dimmed">
+                            Данные карты не запрашиваются. Сумма и состав счета не изменятся.
+                        </Text>
+
+                        {markPaidError ? (
+                            <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
+                                {markPaidError}
+                            </Alert>
+                        ) : null}
+
+                        <div className={styles.actions}>
+                            <Button
+                                variant="default"
+                                onClick={closeMarkPaidDialog}
+                                disabled={markPaidMutation.isPending}
+                            >
+                                Назад
+                            </Button>
+                            <Button
+                                color="mist"
+                                loading={markPaidMutation.isPending}
+                                onClick={confirmMarkPaid}
+                            >
+                                Оплачено
+                            </Button>
+                        </div>
+                    </Stack>
+                ) : null}
+            </Modal>
         </div>
     );
 }
