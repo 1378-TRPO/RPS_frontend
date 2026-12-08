@@ -42,6 +42,12 @@ export default defineConfig({
                 target: 'http://127.0.0.1:8000',
                 changeOrigin: true,
             },
+            '/invoices': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+                // SPA-роут /invoices не должен уходить на API при F5 / прямом открытии
+                bypass: spaHtmlBypass,
+            },
             '/health': { target: 'http://127.0.0.1:8000', changeOrigin: true },
         },
     },

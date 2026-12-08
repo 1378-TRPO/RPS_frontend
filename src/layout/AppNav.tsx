@@ -5,6 +5,7 @@ import {
     IconClipboardList,
     IconHome,
     IconLogout,
+    IconReceipt,
     IconTools,
     IconUser,
 } from '@tabler/icons-react';
@@ -62,6 +63,13 @@ export function AppNav({ onNavigate }: AppNavProps) {
                             to="/bookings"
                             label="Мои записи"
                             leftSection={<IconCalendarEvent size={18} stroke={1.6} />}
+                            onClick={onNavigate}
+                        />
+                        <MantineNavLink
+                            component={NavLink}
+                            to="/invoices"
+                            label="Счета"
+                            leftSection={<IconReceipt size={18} stroke={1.6} />}
                             onClick={onNavigate}
                         />
                         <MantineNavLink
