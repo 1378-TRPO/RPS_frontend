@@ -48,6 +48,12 @@ export default defineConfig({
                 // SPA-роут /mechanic/* не должен уходить на API при F5 / прямом открытии
                 bypass: spaHtmlBypass,
             },
+            '/invoices': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+                // SPA-роут /invoices не должен уходить на API при F5 / прямом открытии
+                bypass: spaHtmlBypass,
+            },
             '/health': { target: 'http://127.0.0.1:8000', changeOrigin: true },
         },
     },
