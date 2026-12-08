@@ -10,9 +10,12 @@ import {
     TextInput,
     Title,
 } from '@mantine/core';
-import { IconAlertCircle, IconRefresh } from '@tabler/icons-react';
+import { notifications } from '@mantine/notifications';
+import { IconAlertCircle, IconCheck, IconRefresh } from '@tabler/icons-react';
+import axios from 'axios';
 import { useState } from 'react';
 
+import { useCompleteWorkOrder } from '@/queries/useCompleteWorkOrder';
 import { useMechanicWorkOrders } from '@/queries/useMechanicWorkOrders';
 import type { WorkOrder } from '@/types/workOrder';
 import {
@@ -22,7 +25,11 @@ import {
     toBookingDateInputValue,
 } from '@/utils/bookingFormat';
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
-import { formatManagerComment, workOrderStatusLabel } from '@/utils/workOrderFormat';
+import {
+    canCompleteWorkOrder,
+    formatManagerComment,
+    workOrderStatusLabel,
+} from '@/utils/workOrderFormat';
 
 import styles from './MechanicWorkOrdersPage.module.css';
 
@@ -43,7 +50,17 @@ function statusColor(status: WorkOrder['status']): string {
     }
 }
 
-function WorkOrderCard({ workOrder }: { workOrder: WorkOrder }) {
+function WorkOrderCard({
+    workOrder,
+    busy,
+    onComplete,
+}: {
+    workOrder: WorkOrder;
+    busy: boolean;
+    onComplete: (workOrder: WorkOrder) => void;
+}) {
+    const canComplete = canCompleteWorkOrder(workOrder.status);
+
     return (
         <Paper className={styles.card} p="lg" radius="lg">
             <Stack gap="xs">
@@ -69,6 +86,19 @@ function WorkOrderCard({ workOrder }: { workOrder: WorkOrder }) {
                 <Text size="sm" className={styles.comment}>
                     {formatManagerComment(workOrder.manager_comment)}
                 </Text>
+                {canComplete ? (
+                    <div className={styles.actions}>
+                        <Button
+                            color="mist"
+                            leftSection={<IconCheck size={16} />}
+                            loading={busy}
+                            disabled={busy}
+                            onClick={() => onComplete(workOrder)}
+                        >
+                            Готово
+                        </Button>
+                    </div>
+                ) : null}
             </Stack>
         </Paper>
     );
@@ -76,7 +106,10 @@ function WorkOrderCard({ workOrder }: { workOrder: WorkOrder }) {
 
 export function MechanicWorkOrdersPage() {
     const [date, setDate] = useState(toBookingDateInputValue());
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [busyId, setBusyId] = useState<string | null>(null);
     const workOrdersQuery = useMechanicWorkOrders(date);
+    const completeMutation = useCompleteWorkOrder();
 
     return (
         <div className={styles.page}>
@@ -95,9 +128,16 @@ export function MechanicWorkOrdersPage() {
                     value={date}
                     onChange={(event) => {
                         setDate(event.currentTarget.value);
+                        setActionError(null);
                     }}
                     required
                 />
+
+                {actionError ? (
+                    <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
+                        {actionError}
+                    </Alert>
+                ) : null}
 
                 {workOrdersQuery.isLoading ? (
                     <Center py="xl">
@@ -142,7 +182,63 @@ export function MechanicWorkOrdersPage() {
                 {workOrdersQuery.data && workOrdersQuery.data.length > 0 ? (
                     <div className={styles.list}>
                         {workOrdersQuery.data.map((workOrder) => (
-                            <WorkOrderCard key={workOrder.id} workOrder={workOrder} />
+                            <WorkOrderCard
+                                key={`${workOrder.id}-${workOrder.status}`}
+                                workOrder={workOrder}
+                                busy={completeMutation.isPending && busyId === workOrder.id}
+                                onComplete={(item) => {
+                                    if (completeMutation.isPending) {
+                                        return;
+                                    }
+                                    setActionError(null);
+                                    setBusyId(item.id);
+                                    completeMutation.mutate(item.id, {
+                                        onSuccess: () => {
+                                            notifications.show({
+                                                color: 'mist',
+                                                title: 'Работа завершена',
+                                                message: 'Статус: Готово',
+                                                icon: <IconCheck size={16} />,
+                                            });
+                                        },
+                                        onError: (err) => {
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 409
+                                            ) {
+                                                setActionError(
+                                                    'Работу нельзя завершить в текущем статусе. Список обновлен.',
+                                                );
+                                                void workOrdersQuery.refetch();
+                                                return;
+                                            }
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 404
+                                            ) {
+                                                setActionError('Работа не найдена.');
+                                                void workOrdersQuery.refetch();
+                                                return;
+                                            }
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 403
+                                            ) {
+                                                setActionError(
+                                                    'Завершить работу может только назначенный механик.',
+                                                );
+                                                return;
+                                            }
+                                            setActionError(
+                                                'Не удалось завершить работу. Попробуйте позже.',
+                                            );
+                                        },
+                                        onSettled: () => {
+                                            setBusyId(null);
+                                        },
+                                    });
+                                }}
+                            />
                         ))}
                     </div>
                 ) : null}

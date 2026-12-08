@@ -9,4 +9,11 @@ export const workOrderService = {
         });
         return data;
     },
+
+    async completeMechanicWorkOrder(workOrderId: string): Promise<WorkOrder> {
+        const { data } = await api.patch<WorkOrder>(
+            `/mechanic/work-orders/${workOrderId}/complete`,
+        );
+        return data;
+    },
 };
