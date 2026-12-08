@@ -2,6 +2,8 @@ import type { WorkOrderStatus } from '@/types/workOrder';
 
 export function workOrderStatusLabel(status: WorkOrderStatus): string {
     switch (status) {
+        case 'scheduled':
+            return 'Запланировано';
         case 'in_progress':
             return 'В работе';
         case 'done':

@@ -21,6 +21,7 @@ import type { WorkOrder } from '@/types/workOrder';
 import {
     formatBookingDateTime,
     formatBookingSlotRange,
+    isBookingDateInputValue,
     toBookingDateInputValue,
 } from '@/utils/bookingFormat';
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
@@ -28,15 +29,17 @@ import { formatManagerComment, workOrderStatusLabel } from '@/utils/workOrderFor
 
 import styles from './MechanicWorkOrdersPage.module.css';
 
-function participantLabel(name: string | null, email: string): string {
+function clientLabel(name: string | null): string {
     const trimmed = name?.trim();
-    return trimmed ? `${trimmed} (${email})` : email;
+    return trimmed ? trimmed : 'Клиент без имени';
 }
 
 function statusColor(status: WorkOrder['status']): string {
     switch (status) {
         case 'done':
             return 'mist';
+        case 'scheduled':
+            return 'gray';
         case 'in_progress':
         default:
             return 'clay';
@@ -72,9 +75,7 @@ function WorkOrderCard({
                     {workOrder.vehicle.make} {workOrder.vehicle.model} · {workOrder.vehicle.year} ·{' '}
                     {workOrder.vehicle.plate}
                 </Text>
-                <Text size="sm">
-                    Клиент: {participantLabel(workOrder.client.name, workOrder.client.email)}
-                </Text>
+                <Text size="sm">Клиент: {clientLabel(workOrder.client.name)}</Text>
                 <Badge color={statusColor(workOrder.status)} variant="light" w="fit-content">
                     {workOrderStatusLabel(workOrder.status)}
                 </Badge>
@@ -159,7 +160,14 @@ export function MechanicWorkOrdersPage() {
                     </Stack>
                 ) : null}
 
-                {!workOrdersQuery.isLoading &&
+                {!isBookingDateInputValue(date) ? (
+                    <Text c="dimmed" size="sm">
+                        Выберите дату.
+                    </Text>
+                ) : null}
+
+                {isBookingDateInputValue(date) &&
+                !workOrdersQuery.isLoading &&
                 !workOrdersQuery.isError &&
                 (workOrdersQuery.data?.length ?? 0) === 0 ? (
                     <Text c="dimmed" size="sm">
