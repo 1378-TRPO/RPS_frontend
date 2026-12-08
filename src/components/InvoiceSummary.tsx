@@ -1,4 +1,4 @@
-import { Badge, Stack, Text } from '@mantine/core';
+import { Badge, Button, Stack, Text } from '@mantine/core';
 
 import type { Invoice } from '@/types/invoice';
 import { formatBookingDateTime } from '@/utils/bookingFormat';
@@ -13,12 +13,16 @@ type InvoiceSummaryProps = {
     /** Показывать блок даже если счета нет */
     showEmpty?: boolean;
     emptyLabel?: string;
+    onMarkPaid?: (invoice: Invoice) => void;
+    markPaidBusy?: boolean;
 };
 
 export function InvoiceSummary({
     invoice,
     showEmpty = true,
     emptyLabel = 'Счет не создан',
+    onMarkPaid,
+    markPaidBusy = false,
 }: InvoiceSummaryProps) {
     if (!invoice) {
         if (!showEmpty) {
@@ -30,6 +34,8 @@ export function InvoiceSummary({
             </Text>
         );
     }
+
+    const canMarkPaid = invoice.status === 'unpaid' && Boolean(onMarkPaid);
 
     return (
         <Stack gap={4}>
@@ -48,6 +54,20 @@ export function InvoiceSummary({
                 <Text size="sm" c="dimmed">
                     Оплачен: {formatBookingDateTime(invoice.paid_at)}
                 </Text>
+            ) : null}
+            {canMarkPaid ? (
+                <Button
+                    variant="light"
+                    color="mist"
+                    size="compact-sm"
+                    mt={4}
+                    loading={markPaidBusy}
+                    disabled={markPaidBusy}
+                    onClick={() => onMarkPaid?.(invoice)}
+                    w="fit-content"
+                >
+                    Оплачено
+                </Button>
             ) : null}
         </Stack>
     );

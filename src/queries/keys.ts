@@ -5,6 +5,7 @@ export const queryKeys = {
     services: ['services'] as const,
     managerServices: ['manager', 'services'] as const,
     myBookings: ['bookings', 'me'] as const,
+    myInvoices: ['invoices', 'me'] as const,
     bookingSlots: (serviceId: string, date: string) => ['booking-slots', serviceId, date] as const,
     managerBookingsRoot: ['manager', 'bookings'] as const,
     managerBookings: (date: string, status: string) =>
