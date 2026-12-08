@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { useState } from 'react';
 
+import { InvoiceSummary } from '@/components/InvoiceSummary';
 import { queryKeys } from '@/queries/keys';
 import { useManagerBookings, useManagerMechanics } from '@/queries/useManagerBookings';
 import { bookingService } from '@/services/bookingService';
@@ -107,6 +108,8 @@ function ManagerBookingCard({
                 <Badge color={statusColor(booking.status)} variant="light" w="fit-content">
                     {bookingStatusLabel(booking.status)}
                 </Badge>
+
+                <InvoiceSummary invoice={booking.invoice} />
 
                 {canConfirm || canAssign ? (
                     <div className={styles.actions}>

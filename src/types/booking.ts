@@ -1,3 +1,4 @@
+import type { Invoice } from '@/types/invoice';
 import type { Vehicle } from '@/types/vehicle';
 
 export type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
@@ -56,6 +57,8 @@ export type ManagerBooking = {
     ends_at: string;
     status: BookingStatus;
     mechanic: BookingParticipant | null;
+    /** Счет после завершения работы; null/undefined пока не создан (BE-6.1) */
+    invoice?: Invoice | null;
 };
 
 export type ManagerBookingsQuery = {

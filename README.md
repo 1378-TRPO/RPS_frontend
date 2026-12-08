@@ -47,6 +47,7 @@
 - Выбор даты и свободных слотов по времени СТО (`GET /booking-slots`)
 - Список записей клиента и отмена будущих (`/bookings`, `GET /bookings/me`, `POST /bookings/{id}/cancel`)
 - Менеджер: список записей, подтверждение и назначение механика (`/manager/bookings`)
+- Счет в карточке записи менеджера (поле `invoice` из manager bookings)
 - Дневной список работ механика (`/mechanic/work-orders`, `GET /mechanic/work-orders`)
 - Завершение работы механиком (`PATCH /mechanic/work-orders/{id}/complete`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
