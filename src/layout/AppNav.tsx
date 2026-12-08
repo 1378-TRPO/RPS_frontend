@@ -6,6 +6,7 @@ import {
     IconHome,
     IconLogout,
     IconReceipt,
+    IconTool,
     IconTools,
     IconUser,
 } from '@tabler/icons-react';
@@ -25,6 +26,7 @@ export function AppNav({ onNavigate }: AppNavProps) {
     const { data: me } = useMe();
     const isClient = me?.role === 'client';
     const isManager = me?.role === 'manager';
+    const isMechanic = me?.role === 'mechanic';
 
     const handleLogout = () => {
         authService.logout();
@@ -98,6 +100,15 @@ export function AppNav({ onNavigate }: AppNavProps) {
                             onClick={onNavigate}
                         />
                     </>
+                ) : null}
+                {isMechanic ? (
+                    <MantineNavLink
+                        component={NavLink}
+                        to="/mechanic/work-orders"
+                        label="Мои работы"
+                        leftSection={<IconTool size={18} stroke={1.6} />}
+                        onClick={onNavigate}
+                    />
                 ) : null}
             </Stack>
 
