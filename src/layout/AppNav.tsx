@@ -6,6 +6,7 @@ import {
     IconHome,
     IconLogout,
     IconReceipt,
+    IconTimeline,
     IconTool,
     IconTools,
     IconUser,
@@ -97,6 +98,13 @@ export function AppNav({ onNavigate }: AppNavProps) {
                             to="/manager/bookings"
                             label="Записи"
                             leftSection={<IconCalendarEvent size={18} stroke={1.6} />}
+                            onClick={onNavigate}
+                        />
+                        <MantineNavLink
+                            component={NavLink}
+                            to="/manager/workload"
+                            label="Загрузка"
+                            leftSection={<IconTimeline size={18} stroke={1.6} />}
                             onClick={onNavigate}
                         />
                     </>

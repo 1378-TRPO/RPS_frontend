@@ -6,6 +6,7 @@ import type {
     ManagerBooking,
     ManagerBookingsQuery,
 } from '@/types/booking';
+import type { ManagerWorkload } from '@/types/workload';
 
 import { api } from './api';
 
@@ -57,6 +58,13 @@ export const bookingService = {
             `/manager/bookings/${bookingId}/mechanic`,
             { mechanic_id: mechanicId },
         );
+        return data;
+    },
+
+    async getManagerWorkload(date: string): Promise<ManagerWorkload> {
+        const { data } = await api.get<ManagerWorkload>('/manager/workload', {
+            params: { date },
+        });
         return data;
     },
 };

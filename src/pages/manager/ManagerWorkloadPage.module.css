@@ -1,0 +1,145 @@
+.page {
+    padding: clamp(0.5rem, 2vw, 1.5rem);
+    display: flex;
+    justify-content: center;
+}
+
+.layout {
+    width: min(100%, 1100px);
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: end;
+}
+
+.board {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow-x: auto;
+}
+
+.axisRow,
+.lane {
+    display: grid;
+    grid-template-columns: minmax(140px, 180px) minmax(420px, 1fr);
+    gap: 0.75rem;
+    align-items: stretch;
+    min-width: 640px;
+}
+
+.laneLabel {
+    padding-top: 0.35rem;
+}
+
+.track {
+    position: relative;
+    min-height: 4.5rem;
+    border: 1px solid var(--rps-line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--rps-surface) 94%, transparent);
+    overflow: hidden;
+}
+
+.freeBand,
+.busyBand {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.freeBand {
+    background: color-mix(in srgb, var(--mantine-color-mist-2) 55%, transparent);
+}
+
+.busyBand {
+    background: color-mix(in srgb, var(--mantine-color-clay-3) 35%, transparent);
+}
+
+.axis {
+    position: relative;
+    height: 1.6rem;
+}
+
+.tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: var(--rps-muted);
+    white-space: nowrap;
+}
+
+.block {
+    position: absolute;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--rps-line);
+    background: color-mix(in srgb, var(--rps-surface) 98%, var(--mantine-color-mist-3));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    cursor: pointer;
+}
+
+.blockPending {
+    background: color-mix(in srgb, var(--rps-surface) 96%, var(--mantine-color-clay-3));
+}
+
+.blockTitle {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blockMeta {
+    font-size: 0.72rem;
+    color: var(--rps-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail {
+    border: 1px solid var(--rps-line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--rps-surface) 96%, transparent);
+    padding: 1rem;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--rps-muted);
+}
+
+.legendSwatch {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 4px;
+    margin-right: 0.35rem;
+    vertical-align: -0.1rem;
+    border: 1px solid var(--rps-line);
+}
+
+.legendFree {
+    background: color-mix(in srgb, var(--mantine-color-mist-2) 55%, transparent);
+}
+
+.legendBusy {
+    background: color-mix(in srgb, var(--mantine-color-clay-3) 35%, transparent);
+}
