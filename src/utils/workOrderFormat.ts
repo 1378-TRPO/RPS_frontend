@@ -13,9 +13,14 @@ export function workOrderStatusLabel(status: WorkOrderStatus): string {
     }
 }
 
-/** Завершить можно любой незавершенный заказ-наряд (scheduled / in_progress). */
+/** Начать можно только из scheduled → in_progress. */
+export function canStartWorkOrder(status: WorkOrderStatus): boolean {
+    return status === 'scheduled';
+}
+
+/** Завершить можно только из in_progress → done. */
 export function canCompleteWorkOrder(status: WorkOrderStatus): boolean {
-    return status !== 'done';
+    return status === 'in_progress';
 }
 
 export function formatManagerComment(comment: string | null | undefined): string {

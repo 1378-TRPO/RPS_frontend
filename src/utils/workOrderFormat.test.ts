@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     canCompleteWorkOrder,
+    canStartWorkOrder,
     formatManagerComment,
     workOrderStatusLabel,
 } from './workOrderFormat';
@@ -13,8 +14,14 @@ describe('workOrderFormat', () => {
         expect(workOrderStatusLabel('done')).toBe('Готово');
     });
 
-    it('allows complete for unfinished statuses', () => {
-        expect(canCompleteWorkOrder('scheduled')).toBe(true);
+    it('allows start only for scheduled', () => {
+        expect(canStartWorkOrder('scheduled')).toBe(true);
+        expect(canStartWorkOrder('in_progress')).toBe(false);
+        expect(canStartWorkOrder('done')).toBe(false);
+    });
+
+    it('allows complete only for in_progress', () => {
+        expect(canCompleteWorkOrder('scheduled')).toBe(false);
         expect(canCompleteWorkOrder('in_progress')).toBe(true);
         expect(canCompleteWorkOrder('done')).toBe(false);
     });
