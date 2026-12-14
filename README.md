@@ -51,7 +51,7 @@
 - Отметка счета оплаченным менеджером (`PATCH /manager/invoices/{id}/mark-paid`)
 - История счетов клиента (`/invoices`, `GET /invoices/me`)
 - Дневной список работ механика (`/mechanic/work-orders`, `GET /mechanic/work-orders`)
-- Завершение работы механиком (`PATCH /mechanic/work-orders/{id}/complete`)
+- Начало и завершение работы механиком (`PATCH .../start`, `PATCH .../complete`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 
