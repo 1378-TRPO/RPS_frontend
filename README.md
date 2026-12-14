@@ -52,6 +52,7 @@
 - История счетов клиента (`/invoices`, `GET /invoices/me`)
 - Дневной список работ механика (`/mechanic/work-orders`, `GET /mechanic/work-orders`)
 - Завершение работы механиком (`PATCH /mechanic/work-orders/{id}/complete`)
+- Дневная загрузка механиков для менеджера (`/manager/workload`)
 - Светлая/темная тема через `data-theme` (system / light / dark)
 - Адаптивный кабинет (desktop + mobile navbar)
 
