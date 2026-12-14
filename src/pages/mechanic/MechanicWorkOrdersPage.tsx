@@ -11,12 +11,13 @@ import {
     Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconAlertCircle, IconCheck, IconRefresh } from '@tabler/icons-react';
+import { IconAlertCircle, IconCheck, IconPlayerPlay, IconRefresh } from '@tabler/icons-react';
 import axios from 'axios';
 import { useState } from 'react';
 
 import { useCompleteWorkOrder } from '@/queries/useCompleteWorkOrder';
 import { useMechanicWorkOrders } from '@/queries/useMechanicWorkOrders';
+import { useStartWorkOrder } from '@/queries/useStartWorkOrder';
 import type { WorkOrder } from '@/types/workOrder';
 import {
     formatBookingDateTime,
@@ -27,6 +28,7 @@ import {
 import { formatServiceDuration, formatServicePrice } from '@/utils/serviceFormat';
 import {
     canCompleteWorkOrder,
+    canStartWorkOrder,
     formatManagerComment,
     workOrderStatusLabel,
 } from '@/utils/workOrderFormat';
@@ -50,15 +52,26 @@ function statusColor(status: WorkOrder['status']): string {
     }
 }
 
+function axiosDetail(err: unknown): string | null {
+    if (!axios.isAxiosError(err)) {
+        return null;
+    }
+    const detail = err.response?.data?.detail;
+    return typeof detail === 'string' ? detail : null;
+}
+
 function WorkOrderCard({
     workOrder,
     busy,
+    onStart,
     onComplete,
 }: {
     workOrder: WorkOrder;
     busy: boolean;
+    onStart: (workOrder: WorkOrder) => void;
     onComplete: (workOrder: WorkOrder) => void;
 }) {
+    const canStart = canStartWorkOrder(workOrder.status);
     const canComplete = canCompleteWorkOrder(workOrder.status);
 
     return (
@@ -86,17 +99,30 @@ function WorkOrderCard({
                 <Text size="sm" className={styles.comment}>
                     {formatManagerComment(workOrder.manager_comment)}
                 </Text>
-                {canComplete ? (
+                {canStart || canComplete ? (
                     <div className={styles.actions}>
-                        <Button
-                            color="mist"
-                            leftSection={<IconCheck size={16} />}
-                            loading={busy}
-                            disabled={busy}
-                            onClick={() => onComplete(workOrder)}
-                        >
-                            Готово
-                        </Button>
+                        {canStart ? (
+                            <Button
+                                color="mist"
+                                leftSection={<IconPlayerPlay size={16} />}
+                                loading={busy}
+                                disabled={busy}
+                                onClick={() => onStart(workOrder)}
+                            >
+                                Начать работу
+                            </Button>
+                        ) : null}
+                        {canComplete ? (
+                            <Button
+                                color="mist"
+                                leftSection={<IconCheck size={16} />}
+                                loading={busy}
+                                disabled={busy}
+                                onClick={() => onComplete(workOrder)}
+                            >
+                                Готово
+                            </Button>
+                        ) : null}
                     </div>
                 ) : null}
             </Stack>
@@ -109,7 +135,9 @@ export function MechanicWorkOrdersPage() {
     const [actionError, setActionError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
     const workOrdersQuery = useMechanicWorkOrders(date);
+    const startMutation = useStartWorkOrder();
     const completeMutation = useCompleteWorkOrder();
+    const actionPending = startMutation.isPending || completeMutation.isPending;
 
     return (
         <div className={styles.page}>
@@ -185,9 +213,62 @@ export function MechanicWorkOrdersPage() {
                             <WorkOrderCard
                                 key={`${workOrder.id}-${workOrder.status}`}
                                 workOrder={workOrder}
-                                busy={completeMutation.isPending && busyId === workOrder.id}
+                                busy={actionPending && busyId === workOrder.id}
+                                onStart={(item) => {
+                                    if (actionPending) {
+                                        return;
+                                    }
+                                    setActionError(null);
+                                    setBusyId(item.id);
+                                    startMutation.mutate(item.id, {
+                                        onSuccess: () => {
+                                            notifications.show({
+                                                color: 'mist',
+                                                title: 'Работа начата',
+                                                message: 'Статус: В работе',
+                                                icon: <IconCheck size={16} />,
+                                            });
+                                        },
+                                        onError: (err) => {
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 409
+                                            ) {
+                                                setActionError(
+                                                    axiosDetail(err) ??
+                                                        'Работу нельзя начать в текущем статусе. Список обновлен.',
+                                                );
+                                                void workOrdersQuery.refetch();
+                                                return;
+                                            }
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 404
+                                            ) {
+                                                setActionError('Работа не найдена.');
+                                                void workOrdersQuery.refetch();
+                                                return;
+                                            }
+                                            if (
+                                                axios.isAxiosError(err) &&
+                                                err.response?.status === 403
+                                            ) {
+                                                setActionError(
+                                                    'Начать работу может только назначенный механик.',
+                                                );
+                                                return;
+                                            }
+                                            setActionError(
+                                                'Не удалось начать работу. Попробуйте позже.',
+                                            );
+                                        },
+                                        onSettled: () => {
+                                            setBusyId(null);
+                                        },
+                                    });
+                                }}
                                 onComplete={(item) => {
-                                    if (completeMutation.isPending) {
+                                    if (actionPending) {
                                         return;
                                     }
                                     setActionError(null);
@@ -207,7 +288,8 @@ export function MechanicWorkOrdersPage() {
                                                 err.response?.status === 409
                                             ) {
                                                 setActionError(
-                                                    'Работу нельзя завершить в текущем статусе. Список обновлен.',
+                                                    axiosDetail(err) ??
+                                                        'Работу нельзя завершить в текущем статусе. Список обновлен.',
                                                 );
                                                 void workOrdersQuery.refetch();
                                                 return;
